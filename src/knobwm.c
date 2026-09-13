@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <wayland-client.h>
 
 
@@ -15,6 +16,10 @@ static void registry_global(
 
     printf("id=%u interface=%s version=%u\n",
         name, interface, version);
+
+    if (strcmp(interface, "river_window_manager_v1") == 0) {
+        puts("knobwm: found River's window-management interface");
+    }
 }
 
 static void registry_global_remove(
