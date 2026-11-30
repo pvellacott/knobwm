@@ -22,11 +22,15 @@ int main(void) {
     assert(close(fd) == 0);
 
     struct knobwm_config config;
+    struct knobwm_config no_file = {0};
+    assert(config_load(&no_file, NULL, false)); /* No path: built-in defaults. */
+    assert(no_file.border_width == 2 && no_file.gaps_out == 10);
     write_config(path, "");
     assert(config_load(&config, path, false));
     assert(config.border_width == 2);
-    assert(config.focused_color == 0x89b4fa);
-    assert(config.unfocused_color == 0x45475a);
+    assert(config.gaps_in == 5 && config.gaps_out == 10);
+    assert(config.focused_color == 0xd8b878);
+    assert(config.unfocused_color == 0x35373a);
 
     write_config(path,
         "  # a comment\r\n\n"
@@ -39,11 +43,15 @@ int main(void) {
     assert(config.focused_color == 0xab12cd);
     assert(config.unfocused_color == 0);
 
+    write_config(path, "gaps_in = 0\ngaps_out=100\n");
+    assert(config_load(&config, path, false));
+    assert(config.gaps_in == 0 && config.gaps_out == 100);
+
     write_config(path, "border_width=32\nfocused_color=#FFFFFF\n");
     assert(config_load(&config, path, false));
     assert(config.border_width == 32);
     assert(config.focused_color == 0xffffff);
-    assert(config.unfocused_color == 0x45475a);
+    assert(config.unfocused_color == 0x35373a);
 
     const char *invalid[] = {
         "border_width=-1\n",
@@ -51,6 +59,10 @@ int main(void) {
         "border_width=999999999999999999999999999999\n",
         "border_width=2px\n",
         "border_width=1.5\n",
+        "gaps_in=101\n",
+        "gaps_out=-1\n",
+        "gaps_in=5px\n",
+        "gaps=5\n",
         "border_width=\n",
         "focused_color=#fff\n",
         "focused_color=#12345678\n",
@@ -85,8 +97,13 @@ int main(void) {
     assert(!config_load(&config, path, false));
     assert(config_load(&config, path, true));
     assert(config.border_width == 2);
-    assert(config.focused_color == 0x89b4fa);
-    assert(config.unfocused_color == 0x45475a);
+    assert(config.gaps_in == 5 && config.gaps_out == 10);
+    assert(config.focused_color == 0xd8b878);
+    assert(config.unfocused_color == 0x35373a);
+
+    write_config(path, "gaps_in = 0\ngaps_out=100\n");
+    assert(config_load(&config, path, false));
+    assert(config.gaps_in == 0 && config.gaps_out == 100);
 
     assert(!config_load(&config, "build", true));
 

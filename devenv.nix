@@ -9,7 +9,6 @@
     libxkbcommon
     river
     foot
-    fuzzel
-    swaylock
+    shellcheck
   ];
 }

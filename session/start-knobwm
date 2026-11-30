@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Login session for knobwm. Started by the display manager, it launches River,
+# which runs this script again with --in-river to run the user's autostart and
+# knobwm itself. River is the only program the session needs; bars, idle
+# daemons, output configuration and the rest belong in the autostart.
+set -euo pipefail
+
+autostart=${XDG_CONFIG_HOME:-$HOME/.config}/knobwm/autostart
+
+start_river() {
+    export XDG_CURRENT_DESKTOP=knobwm XDG_SESSION_DESKTOP=knobwm XDG_SESSION_TYPE=wayland
+    # exec keeps this PID, so the session can end River if knobwm keeps crashing.
+    export KNOBWM_RIVER_PID=$$
+    exec river -c "$(printf '%q' "$0") --in-river"
+}
+
+# River outlives its window manager, so restart knobwm after a crash rather than
+# leave a session that nothing can control. Repeated crashes end the session.
+run_knobwm() {
+    local crashes=0
+    until knobwm; do
+        crashes=$((crashes + 1))
+        if ((crashes == 3)); then
+            echo "start-knobwm: knobwm keeps crashing, ending the session" >&2
+            kill "$KNOBWM_RIVER_PID"
+            return 1
+        fi
+        sleep 1
+    done
+}
+
+run_session() {
+    # Runs alongside knobwm, so it may start long-running programs in the
+    # foreground. Wayland clients it starts exit with River.
+    if [[ -x $autostart ]]; then
+        "$autostart" &
+    elif [[ -e $autostart ]]; then
+        echo "start-knobwm: $autostart is not executable, skipping it" >&2
+    fi
+
+    run_knobwm
+}
+
+if [[ ${1-} == --in-river ]]; then
+    run_session
+else
+    start_river
+fi

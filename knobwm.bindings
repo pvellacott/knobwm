@@ -1,0 +1,47 @@
+# Restart knobwm after editing. Omitted actions keep their default shortcuts.
+# Modifiers: Ctrl, Super, Alt, Shift. Key names are case-sensitive XKB names.
+# Examples: c, Return, Escape, space, F1, plus. No spaces around '+' signs.
+close = Ctrl+Super+c
+exit = Ctrl+Super+Shift+e
+
+# Applications can also request fullscreen themselves.
+toggle_fullscreen = Ctrl+Super+f
+
+# Move focus to the neighbouring tile.
+focus_left = Ctrl+Super+Left
+focus_right = Ctrl+Super+Right
+focus_up = Ctrl+Super+Up
+focus_down = Ctrl+Super+Down
+
+# Floating windows: toggle with the keyboard, drag with the mouse. The resize
+# binding also works on tiles: it drags the edges they share with neighbours.
+toggle_floating = Ctrl+Super+v
+move_floating = Ctrl+Super+MouseLeft
+resize_floating = Ctrl+Super+MouseRight
+
+# Application launches: shortcut followed by executable and optional arguments.
+# Repeat 'launch' for more apps. Up to 16 words; no quotes or shell syntax.
+# Flags go before '=': 'locked' works while locked, 'repeat' repeats while held.
+launch = Ctrl+Super+Return foot
+
+# Switch among nine global workspaces.
+workspace_1 = Ctrl+Super+1
+workspace_2 = Ctrl+Super+2
+workspace_3 = Ctrl+Super+3
+workspace_4 = Ctrl+Super+4
+workspace_5 = Ctrl+Super+5
+workspace_6 = Ctrl+Super+6
+workspace_7 = Ctrl+Super+7
+workspace_8 = Ctrl+Super+8
+workspace_9 = Ctrl+Super+9
+
+# Move focused without following. River matches Shift with base digit keysyms.
+move_to_workspace_1 = Ctrl+Super+Shift+1
+move_to_workspace_2 = Ctrl+Super+Shift+2
+move_to_workspace_3 = Ctrl+Super+Shift+3
+move_to_workspace_4 = Ctrl+Super+Shift+4
+move_to_workspace_5 = Ctrl+Super+Shift+5
+move_to_workspace_6 = Ctrl+Super+Shift+6
+move_to_workspace_7 = Ctrl+Super+Shift+7
+move_to_workspace_8 = Ctrl+Super+Shift+8
+move_to_workspace_9 = Ctrl+Super+Shift+9

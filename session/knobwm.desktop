@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=knobwm
+Comment=knobwm window manager on River
+Exec=@out@/bin/start-knobwm
+Type=Application
+DesktopNames=knobwm
