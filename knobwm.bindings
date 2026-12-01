@@ -1,7 +1,8 @@
-# Restart knobwm after editing. Omitted actions keep their default shortcuts.
+# Reload knobwm after editing. Omitted actions keep their default shortcuts.
 # Modifiers: Ctrl, Super, Alt, Shift. Key names are case-sensitive XKB names.
 # Examples: c, Return, Escape, space, F1, plus. No spaces around '+' signs.
 close = Ctrl+Super+c
+reload = Ctrl+Super+Shift+r
 exit = Ctrl+Super+Shift+e
 
 # Applications can also request fullscreen themselves.

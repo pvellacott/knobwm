@@ -22,6 +22,7 @@ enum wm_action {
     WM_FOCUS_RIGHT,
     WM_FOCUS_UP,
     WM_FOCUS_DOWN,
+    WM_RELOAD,
     WM_EXIT,
 };
 
@@ -34,8 +35,8 @@ struct bindings_handler {
     void *data;
 };
 
-/* Load once at startup, before creating any seat bindings. A NULL path, or a
- * missing optional file, gives the built-in defaults. */
+/* Load or reload the shortcut table. A NULL path, or a missing optional file,
+ * gives the built-in defaults; a parse error leaves the current table intact and promts the error. */
 bool bindings_load(const char *path, bool optional);
 
 /* Create and manage bindings only during a River manage sequence. */
@@ -45,6 +46,9 @@ struct knobwm_bindings *bindings_create(
 void bindings_manage(struct knobwm_bindings *bindings, bool locked,
     const struct bindings_handler *handler);
 void bindings_destroy(struct knobwm_bindings *bindings);
+
+/* Launch an argv vector with default signal handling. */
+void bindings_spawn(char *const argv[]);
 
 /* Readable when a held 'repeat' binding is due; -1 if repeating is unavailable. */
 int bindings_repeat_fd(void);

@@ -103,6 +103,11 @@ struct knobwm_seat {
 
 struct knobwm {
     struct knobwm_config config;
+    const char *config_file;
+    const char *bindings_file;
+    bool config_optional;
+    bool bindings_optional;
+    bool reload_pending;
     unsigned int workspace;
     bool locked;
     struct box usable; /* Output area left by panels, from the last manage sequence. */
@@ -449,6 +454,9 @@ static void wm_action(void *data, enum wm_action action) {
         }
         break;
     }
+    case WM_RELOAD:
+        state->reload_pending = true;
+        break;
     case WM_EXIT:
         if (state->window_manager_version >= 4) {
             river_window_manager_v1_exit_session(state->window_manager);
@@ -545,6 +553,28 @@ static void destroy_removed_seats(struct knobwm *state) {
         }
         river_seat_v1_destroy(seat->seat);
         free(seat);
+    }
+}
+
+static void reload_config(struct knobwm *state) {
+    state->reload_pending = false;
+    bool config_ok = config_load(&state->config, state->config_file, state->config_optional);
+    bool bindings_ok = bindings_load(state->bindings_file, state->bindings_optional);
+    if (!config_ok || !bindings_ok) {
+        if (state->xkb_bindings != NULL) {
+            const char *terminal = getenv("TERMINAL");
+            char *const argv[] = {
+                (char *)(terminal != NULL && *terminal != '\0' ? terminal : "foot"),
+                "-e", "sh", "-c", "knobwm; read -r _", NULL,
+            };
+            bindings_spawn(argv);
+        }
+        return;
+    }
+    struct knobwm_seat *seat;
+    wl_list_for_each(seat, &state->seats, link) {
+        bindings_destroy(seat->bindings);
+        seat->bindings = NULL;
     }
 }
 
@@ -689,6 +719,10 @@ static void window_manager_manage_start(
         state->workspace = requested_workspace;
     }
     manage_seat_bindings(state, usable);
+    if (state->reload_pending) {
+        reload_config(state);
+        manage_seat_bindings(state, usable);
+    }
 
     /* Keep at least a pixel of content inside each tile's gaps and borders. */
     int32_t gaps_in = state->config.gaps_in;
@@ -1427,14 +1461,16 @@ int main(int argc, char *argv[]) {
     }
     /* Files given on the command line must exist; missing default ones mean built-in settings. */
     char config_path[1024], bindings_path[1024];
-    const char *config_file = argc >= 2 ? argv[1]
+    state.config_file = argc >= 2 ? argv[1]
         : default_config_path("knobwm.conf", config_path, sizeof config_path);
-    const char *bindings_file = argc == 3 ? argv[2]
+    state.bindings_file = argc == 3 ? argv[2]
         : default_config_path("knobwm.bindings", bindings_path, sizeof bindings_path);
-    if (!config_load(&state.config, config_file, argc == 1)) {
+    state.config_optional = argc == 1;
+    state.bindings_optional = argc < 3;
+    if (!config_load(&state.config, state.config_file, state.config_optional)) {
         return 1;
     }
-    if (!bindings_load(bindings_file, argc < 3)) {
+    if (!bindings_load(state.bindings_file, state.bindings_optional)) {
         return 1;
     }
 

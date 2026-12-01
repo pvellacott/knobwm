@@ -3,6 +3,7 @@
 #undef main
 
 #include <assert.h>
+#include <unistd.h>
 
 int main(void) {
     struct knobwm state = {.workspace = 1};
@@ -316,6 +317,34 @@ int main(void) {
     assert(default_config_path("knobwm.conf", path, 8) == NULL); /* Too long to fit. */
     unsetenv("HOME");
     assert(default_config_path("knobwm.conf", path, sizeof path) == NULL);
+
+    /* Reload re-reads config and bindings; invalid edits keep the active ones. */
+    char config_file[] = "build/wm-test-config-XXXXXX";
+    char bindings_file[] = "build/wm-test-bindings-XXXXXX";
+    int config_fd = mkstemp(config_file);
+    int bindings_fd = mkstemp(bindings_file);
+    assert(config_fd != -1 && bindings_fd != -1);
+    assert(close(config_fd) == 0 && close(bindings_fd) == 0);
+    FILE *file = fopen(config_file, "w");
+    assert(file != NULL && fputs("border_width = 6\ngaps_in = 8\n", file) >= 0);
+    assert(fclose(file) == 0);
+    file = fopen(bindings_file, "w");
+    assert(file != NULL && fputs("reload = Super+Shift+r\n", file) >= 0);
+    assert(fclose(file) == 0);
+    state.config_file = config_file;
+    state.bindings_file = bindings_file;
+    assert(!state.reload_pending);
+    wm_action(&seat, WM_RELOAD);
+    assert(state.reload_pending);
+    reload_config(&state);
+    assert(!state.reload_pending);
+    assert(state.config.border_width == 6 && state.config.gaps_in == 8);
+    file = fopen(config_file, "w");
+    assert(file != NULL && fputs("border_width = 999\n", file) >= 0);
+    assert(fclose(file) == 0);
+    reload_config(&state);
+    assert(state.config.border_width == 6);
+    assert(unlink(config_file) == 0 && unlink(bindings_file) == 0);
 
     puts("wm tests passed");
     return 0;

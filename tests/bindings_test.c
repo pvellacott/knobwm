@@ -100,7 +100,7 @@ int main(void) {
     const uint32_t ctrl_super = RIVER_SEAT_V1_MODIFIERS_CTRL | RIVER_SEAT_V1_MODIFIERS_MOD4;
     const uint32_t ctrl_super_shift = ctrl_super | RIVER_SEAT_V1_MODIFIERS_SHIFT;
     const uint32_t alt_shift = RIVER_SEAT_V1_MODIFIERS_MOD1 | RIVER_SEAT_V1_MODIFIERS_SHIFT;
-    assert(SHORTCUT_COUNT == 9 * 2 + 7 + 3);
+    assert(SHORTCUT_COUNT == 9 * 2 + 8 + 3);
     assert(strcmp(shortcuts[0].name, "close") == 0);
     assert(shortcuts[0].modifiers == ctrl_super);
     assert(shortcuts[0].keysym == XKB_KEY_c);

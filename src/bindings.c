@@ -61,6 +61,8 @@ static const struct shortcut {
     {.name = "focus_up", .modifiers = CTRL_SUPER, .keysym = XKB_KEY_Up, .wm = WM_FOCUS_UP},
     {.name = "focus_down", .modifiers = CTRL_SUPER, .keysym = XKB_KEY_Down,
         .wm = WM_FOCUS_DOWN},
+    {.name = "reload", .modifiers = CTRL_SUPER | RIVER_SEAT_V1_MODIFIERS_SHIFT,
+        .keysym = XKB_KEY_r, .wm = WM_RELOAD},
     {.name = "exit", .modifiers = CTRL_SUPER | RIVER_SEAT_V1_MODIFIERS_SHIFT,
         .keysym = XKB_KEY_e, .wm = WM_EXIT},
     {.name = "toggle_floating", .modifiers = CTRL_SUPER, .keysym = XKB_KEY_v,
@@ -114,13 +116,7 @@ static bool command_argv(char *command, char *argv[MAX_COMMAND_ARGS + 1]) {
     return count > 0;
 }
 
-static void spawn_command(const char *command) {
-    char copy[sizeof shortcuts[0].command];
-    strcpy(copy, command);
-    char *argv[MAX_COMMAND_ARGS + 1];
-    if (!command_argv(copy, argv)) {
-        return;
-    }
+void bindings_spawn(char *const argv[]) {
     /*
      * knobwm ignores SIGCHLD so its children are reaped automatically, but
      * programs it launches must not inherit that: tools such as wl-copy wait
@@ -138,6 +134,15 @@ static void spawn_command(const char *command) {
     posix_spawnattr_destroy(&attributes);
     if (error != 0) {
         fprintf(stderr, "knobwm: failed to spawn %s: %s\n", argv[0], strerror(error));
+    }
+}
+
+static void spawn_command(const char *command) {
+    char copy[sizeof shortcuts[0].command];
+    strcpy(copy, command);
+    char *argv[MAX_COMMAND_ARGS + 1];
+    if (command_argv(copy, argv)) {
+        bindings_spawn(argv);
     }
 }
 
@@ -542,7 +547,7 @@ void bindings_destroy(struct knobwm_bindings *bindings) {
     if (bindings == NULL) {
         return;
     }
-    for (size_t i = 0; i < shortcut_count; i++) {
+    for (size_t i = 0; i < MAX_SHORTCUTS; i++) {
         stop_repeating(&bindings->keys[i]);
         if (bindings->keys[i].proxy != NULL) {
             river_xkb_binding_v1_destroy(bindings->keys[i].proxy);
