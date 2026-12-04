@@ -1,6 +1,6 @@
 # knobwm
 
-I guess this will be a window manager, what will it do different. Lets find out. Probably nothing
+Window manager with Fibonacci tiling
 
 ## Dependencies
 
