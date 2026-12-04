@@ -30,7 +30,7 @@ repository's `knobwm.conf` and `knobwm.bindings`:
 
 ```sh
 WLR_BACKENDS=wayland river -log-level warning -no-xwayland \
-    -c './build/knobwm knobwm.conf knobwm.bindings & foot'
+    -c './build/knobwm knobwm.conf knobwm.bindings'
 ```
 
 ## Configuration
